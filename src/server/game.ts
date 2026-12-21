@@ -1,5 +1,5 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { PROMPTS, TEAM_QUESTIONS } from './prompts';
+import { HOUSE_DECOYS, PROMPTS, TEAM_QUESTIONS } from './prompts';
 import {
   DEFAULT_SETTINGS, LIMITS,
   type FinalHighlights, type GamePhase, type GameSettings, type HostView, type PlayerPrivate,
@@ -215,11 +215,19 @@ export class Room {
     this.history = []; this.recapSlides = []; this.prevRanks.clear();
     this.startRound();
   }
+  /** Unused prompts first; only when players outnumber the pool do prompts repeat (spread as evenly as possible). */
   private pickPrompts(n: number): string[] {
-    let pool = PROMPTS.filter((p) => !this.usedPrompts.has(p));
-    if (pool.length < n + 3) { this.usedPrompts.clear(); pool = [...PROMPTS]; }
-    const picked = shuffle(pool).slice(0, n);
-    picked.forEach((p) => this.usedPrompts.add(p));
+    const picked: string[] = [];
+    while (picked.length < n) {
+      let pool = PROMPTS.filter((p) => !this.usedPrompts.has(p) && !picked.includes(p));
+      if (!pool.length) { this.usedPrompts.clear(); pool = PROMPTS.filter((p) => !picked.slice(-PROMPTS.length + 1).includes(p)); }
+      if (!pool.length) pool = [...PROMPTS];
+      for (const p of shuffle(pool)) {
+        if (picked.length >= n) break;
+        picked.push(p);
+        this.usedPrompts.add(p);
+      }
+    }
     return picked;
   }
   private startRound() {
@@ -313,9 +321,9 @@ export class Room {
     // Guarantee a real choice even when few answers came in.
     if (opts.length < 3) {
       const taken = new Set(opts.map((o) => o.norm));
-      for (const p of shuffle(PROMPTS)) {
+      for (const p of shuffle(HOUSE_DECOYS)) {
         if (opts.length >= 3) break;
-        if (taken.has(normalize(p)) || this.drawings.some((x) => x.prompt === p)) continue;
+        if (taken.has(normalize(p))) continue;
         opts.push({ id: '', text: p, norm: normalize(p), isTruth: false, house: true, authorIds: [] });
       }
     }

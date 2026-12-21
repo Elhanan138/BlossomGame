@@ -83,7 +83,7 @@ src/server/game.ts    מכונת המצבים של המשחק (Room): שלבים
 src/server/api.ts     שכבת ה-API (טעינה/שמירה עם גרסאות, טיימרים, נוכחות)
 src/server/store.ts   אחסון: Neon Postgres או זיכרון
 api/                  Vercel Functions: rpc, img, healthz
-src/server/prompts.ts ~160 ביטויים מקוריים + שאלות שיחה למצב גיבוש
+src/server/prompts.ts 7 ביטויי המחלקה, תשובות בית להצבעה ושאלות שיחה למצב גיבוש
 src/client/           React + Vite: Landing, Player, Host, ScreenView, DrawCanvas
 ```
 
