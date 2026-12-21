@@ -31,7 +31,8 @@ it('9 players play a complete game with concurrent actions', async () => {
   await call('host:start', {}, host);
   const views = await Promise.all(players.map((p) => call<{ view: PlayerView }>('state', {}, p.auth)));
   const prompts = views.map((v) => v.view.me.prompt!);
-  expect(new Set(prompts).size).toBe(9);
+  expect(prompts.every(Boolean)).toBe(true);
+  expect(new Set(prompts).size).toBe(7); // 7 department prompts for 9 players: all used, a couple repeat
   const pub = (await call<{ view: PublicState }>('state', {}, screen)).view;
   expect(JSON.stringify(pub)).not.toContain(prompts[0]);
 
