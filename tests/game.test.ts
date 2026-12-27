@@ -124,14 +124,15 @@ describe('full round', () => {
 });
 
 describe('department prompts', () => {
-  it('12 players with 7 prompts: everyone gets one, all are used, none more than twice; decoys are never real prompts', async () => {
+  it('12 players with 16 prompts: everyone gets a different one; decoys are never real prompts', async () => {
     const { PROMPTS, HOUSE_DECOYS } = await import('../src/server/prompts');
-    expect(PROMPTS.length).toBe(7);
+    expect(PROMPTS.length).toBe(16);
+    expect(new Set(PROMPTS).size).toBe(16);
     const { room, ps } = setup(12);
     room.start();
     const got = ps.map((p) => room.playerPrivate(p.id).prompt!);
     expect(got.every((p) => PROMPTS.includes(p))).toBe(true);
-    expect(new Set(got).size).toBe(7);
+    expect(new Set(got).size).toBe(12);
     const counts = got.reduce((m, p) => m.set(p, (m.get(p) ?? 0) + 1), new Map<string, number>());
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
     ps.forEach((p) => room.submitDrawing(p.id, IMG));
